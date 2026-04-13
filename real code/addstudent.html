@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Add Student | Tuition Management App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="icon" type="image/png" href="icon.png">
+<script src="https://unpkg.com/feather-icons"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    @keyframes fadeIn {
+        0% { opacity: 0; transform: translateY(20px);}
+        100% { opacity: 1; transform: translateY(0);}
+    }
+    .animate-fade-in { animation: fadeIn 0.5s ease forwards; }
+</style>
+</head>
+<body class="bg-gray-900 text-white font-poppins min-h-screen flex flex-col overflow-x-hidden">
+
+<div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-2xl shadow-2xl opacity-0 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMsg">Student added successfully!</span>
+</div>
+
+<header class="flex justify-between items-center px-5 py-3 border-b border-gray-800">
+  <h1 class="text-lg font-semibold">New Student</h1>
+  <button onclick="window.location.href='chart.html'" class="p-2 bg-gray-800 rounded-full hover:bg-gray-700 transition">
+    <i class="fas fa-arrow-right"></i>
+  </button>
+</header>
+
+<main class="flex-grow flex items-center justify-center p-4">
+  <form id="studentForm" class="w-full max-w-2xl bg-gray-800/80 backdrop-blur-md p-6 rounded-2xl shadow-2xl space-y-5 animate-fade-in">
+
+    <div>
+      <label class="text-sm text-gray-300">Student Name</label>
+      <input type="text" id="studentName" placeholder="Enter student name" required
+        class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-500 transition"/>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm text-gray-300">Class</label>
+        <input type="number" id="studentClass" placeholder="Enter class" maxlength="2" required
+          oninput="if(this.value.length>2) this.value=this.value.slice(0,2)"
+          class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-500 transition"/>
+      </div>
+      <div>
+        <label class="text-sm text-gray-300">Total Fees</label>
+        <input type="number" id="studentFees" placeholder="e.g. 250" maxlength="6" required
+          oninput="if(this.value.length>6) this.value=this.value.slice(0,6)"
+          class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-500 transition"/>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm text-gray-300">Payment Method</label>
+        <select id="paymentMethod" class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 outline-none focus:ring-2 focus:ring-green-500">
+          <option>Cash</option>
+          <option>UPI</option>
+          <option>Bank Transfer</option>
+          <option>Card</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-sm text-gray-300">Payment Date</label>
+        <input type="date" id="paymentDate" required
+          class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 outline-none focus:ring-2 focus:ring-green-500"/>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-sm text-gray-300">Notes (optional)</label>
+      <textarea id="notes" rows="2" placeholder="Additional notes..."
+        class="w-full mt-2 px-4 py-3 rounded-2xl bg-gray-700 placeholder-gray-400 outline-none focus:ring-2 focus:ring-green-500 transition"></textarea>
+    </div>
+
+    <div class="flex justify-center gap-4">
+      <button id="saveStudentBtn" type="submit"
+        class="w-full sm:w-auto flex items-center justify-center gap-2 px-10 py-3 rounded-2xl bg-green-600 text-white font-semibold shadow-lg hover:bg-green-700 transition transform hover:scale-105">
+        <i class="fas fa-save"></i>
+        <span>Save Student</span>
+      </button>
+    </div>
+
+  </form>
+</main>
+<br><br><br><br>
+
+<nav class="fixed bottom-0 left-0 right-0 bg-gray-800/60 backdrop-blur-sm border-t border-gray-700 sm:hidden">
+  <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-around">
+    <button onclick="window.location.href='dashboard.html'" class="flex flex-col items-center text-gray-400 hover:text-white-500">
+      <i data-feather='home' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>Home</span>
+    </button>
+    <button onclick="window.location.href='addStudent.html'" class="flex flex-col items-center text-white-500">
+      <i data-feather='plus-circle' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>Add</span>
+    </button>
+    <button onclick="window.location.href='history.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+      <i data-feather='list' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>List</span>
+    </button>
+    <button onclick="window.location.href='chart.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+      <i data-feather='bar-chart-2' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>Analysis</span>
+    </button>
+    <button onclick="window.location.href='about.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+      <i data-feather='info' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>About</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+  feather.replace();
+
+  const studentForm = document.getElementById('studentForm');
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+
+  studentForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('studentName').value.trim();
+    const sClass = document.getElementById('studentClass').value.trim();
+    let fees = parseFloat(document.getElementById('studentFees').value.trim());
+    const paymentMethod = document.getElementById('paymentMethod').value;
+    const paymentDate = document.getElementById('paymentDate').value;
+    const notes = document.getElementById('notes').value;
+
+    if (!name || !sClass || isNaN(fees)) {
+      alert('Please fill all required fields!');
+      return;
+    }
+
+    // Save Logic
+    let students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+    students.push({
+      name,
+      class: sClass,
+      fees,
+      paymentMethod,
+      paymentDate,
+      notes
+    });
+    localStorage.setItem('tm_students', JSON.stringify(students));
+
+    // Show Green Popup
+    toastMsg.innerText = `Success! ${name} added to list.`;
+    toast.classList.remove('opacity-0', '-translate-y-10');
+    toast.classList.add('opacity-100', 'translate-y-0');
+
+    // Reset and Redirect
+    setTimeout(() => {
+      toast.classList.replace('opacity-100', 'opacity-0');
+      window.location.href = 'dashboard.html';
+    }, 1500);
+  });
+  // 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+</script>
+
+</body>
+</html>

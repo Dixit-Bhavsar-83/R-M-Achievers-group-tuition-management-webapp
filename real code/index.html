@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tuition Management App</title>
+      <link rel="icon" type="image/png" href="icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        
+        .glow-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0px rgba(59, 130, 246, 0);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+            transform: scale(1.02);
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-4 font-sans">
+
+    <div class="w-full max-w-md bg-slate-900/50 border border-slate-800 p-8 rounded-3xl backdrop-blur-xl animate-fade-in shadow-2xl">
+        
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 bg-black-600 rounded-full flex items-center justify-center text-2xl font-bold shadow-[0_0_20px_rgba(37,99,235,0.4)] mb-3">
+                &lt;/&gt;
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Tuition Management App</h1>
+            <p class="text-slate-400 text-sm">Empowering your education</p>
+        </div>
+
+        <form id="loginForm" class="space-y-5">
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 ml-1">Full Name</label>
+                <input type="text" id="userName" required 
+                    class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 ml-1">Email Address</label>
+                <input type="email" id="userEmail" required placeholder="name@company.com" 
+                    class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 ml-1">Phone Number (Optional)</label>
+                <div class="relative flex items-center">
+                    <div class="absolute left-3 flex items-center space-x-1 pointer-events-none border-r border-slate-600 pr-2">
+                       
+                        <span class="text-slate-300 text-sm font-medium">+91</span>
+                    </div>
+                    <input type="number" id="userPhone" placeholder="00000 00000" 
+                        oninput="javascript: if (this.value.length > 10) this.value = this.value.slice(0, 10);"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-16 pr-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+                </div>
+            </div>
+
+      <div>
+    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 ml-1">Create 4-Digit PIN</label>
+    <div class="relative flex items-center">
+        <input type="password" id="userPin" required placeholder="••••" inputmode="numeric" oninput="if(this.value.length>4)this.value=this.value.slice(0,4)" class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 text-center tracking-[1em] font-bold focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+        <button type="button" onclick="const p=document.getElementById('userPin'); p.type=p.type==='password'?'text':'password'; this.innerHTML=p.type==='password'?'<svg class=\'w-5 h-5\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18\'></path></svg>':'<svg class=\'w-5 h-5\' fill=\'none\' stroke=\'currentColor\' viewBox=\'0 0 24 24\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M15 12a3 3 0 11-6 0 3 3 0 016 0z\'></path><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'2\' d=\'M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z\'></path></svg>';" class="absolute right-4 text-slate-400 hover:text-blue-400 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"></path></svg>
+        </button>
+    </div>
+</div>
+
+            <button type="submit" 
+                class="glow-button w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-2xl flex items-center justify-center space-x-2 transition-all group">
+                <span>Get Started</span>
+                <span class="group-hover:translate-x-1 transition-transform"></span>
+            </button>
+        </form>
+    </div>
+
+    <footer class="mt-8 text-slate-500 text-sm">
+        Developed with ❤️ by <span class="text-slate-300 font-medium">Dixit_Bhavsar83</span>
+    </footer>
+
+    <script>
+        // Configuration: Replace with your Google App Script URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpnKo93rJ4DNafZyTg9ijMMZJrcoPxlnxre3WFwsIwa-OtD2DsfKFNDTPVn1C0WqB8yw/exec';
+        // Check if already logged in
+        window.onload = () => {
+            if (localStorage.getItem('Tuition-Management-login-data')) {
+                window.location.href = 'dashboard.html';
+            }
+        };
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const phone = document.getElementById('userPhone').value;
+            const pin = document.getElementById('userPin').value;
+
+            // Validation logic
+            if (pin.length !== 4) {
+                alert("Boss, PIN must be exactly 4 digits!");
+                return;
+            }
+
+            if (phone && phone.length !== 10) {
+                alert("Please enter a valid 10-digit phone number.");
+                return;
+            }
+
+            const userData = { name, email, phone, pin, timestamp: new Date().toISOString() };
+
+            try {
+                // Save to LocalStorage
+                localStorage.setItem('Tuition-Management-login-data', JSON.stringify(userData));
+
+                // Send to Google Sheets (POST request)
+                // Note: This will only work if CORS is handled or using a no-cors mode (which limits response visibility)
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // standard for simple GS scripts
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                // Success! Redirect to dashboard
+                window.location.href = 'dashboard.html';
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Something went wrong, boss. Check the console.");
+            }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+    const someButton = document.getElementById('myButton'); // correct ID
+    if(someButton){
+        someButton.addEventListener('click', () => { 
+            console.log("Button clicked");
+        });
+    }
+});
+// 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+    </script>
+</body>
+</html>
+
+
+

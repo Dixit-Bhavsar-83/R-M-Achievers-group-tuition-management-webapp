@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analysis | Tuition Management App</title>
+<link rel="icon" type="image/png" href="icon.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    body { font-family: 'Poppins', sans-serif; background: #0f172a; }
+    .glass-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .grad-blue { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+    .grad-teal { background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); }
+    .grad-orange { background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); }
+</style>
+</head>
+
+<body class="text-white min-h-screen flex flex-col pb-24">
+
+<header class="flex justify-between items-center px-6 py-4 bg-gray-900/50 backdrop-blur-md sticky top-0 z-50 border-b border-gray-800">
+  <h1 class="text-xl font-bold tracking-tight">Real-time <span class="text-blue-400">Analysis</span></h1>
+  <div class="text-xs bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full border border-blue-500/30">Live Data</div>
+</header>
+
+<main class="flex-grow p-5 space-y-6">
+  
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="grad-blue p-6 rounded-[2rem] shadow-lg relative overflow-hidden">
+      <p class="text-white/80 text-sm font-medium">Total Students</p>
+      <h2 id="totalStudents" class="text-4xl font-bold mt-1">0</h2>
+      <i class="fas fa-user-grad text-6xl absolute -right-2 -bottom-2 opacity-20"></i>
+    </div>
+
+    <div class="grad-teal p-6 rounded-[2rem] shadow-lg relative overflow-hidden">
+      <p class="text-white/80 text-sm font-medium">Total Collection</p>
+      <h2 id="totalFees" class="text-4xl font-bold mt-1">₹0</h2>
+      <i class="fas fa-indian-rupee-sign text-6xl absolute -right-2 -bottom-2 opacity-20"></i>
+    </div>
+
+    <div class="grad-orange p-6 rounded-[2rem] shadow-lg relative overflow-hidden">
+      <p class="text-white/80 text-sm font-medium">Avg per Student</p>
+      <h2 id="avgFees" class="text-4xl font-bold mt-1">₹0</h2>
+      <i class="fas fa-chart-pie text-6xl absolute -right-2 -bottom-2 opacity-20"></i>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="glass-card rounded-[2rem] p-6 shadow-xl">
+      <h3 class="font-semibold text-gray-200 mb-6 flex items-center gap-2">
+          <i class="fas fa-chart-bar text-blue-400"></i> Monthly Collection
+      </h3>
+      <div class="h-[250px]">
+          <canvas id="monthChart"></canvas>
+      </div>
+    </div>
+
+    <div class="glass-card rounded-[2rem] p-6 shadow-xl">
+      <h3 class="font-semibold text-gray-200 mb-6 flex items-center gap-2">
+          <i class="fas fa-credit-card text-purple-400"></i> Payment Modes
+      </h3>
+      <div class="h-[250px] flex justify-center">
+          <canvas id="paymentChart"></canvas>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="fixed bottom-0 left-0 right-0 bg-gray-900/90 backdrop-blur-xl border-t border-gray-800 z-50">
+  <div class="max-w-6xl mx-auto px-2 py-3 flex items-center justify-around">
+    <button onclick="window.location.href='dashboard.html'" class="flex flex-col items-center text-gray-500 hover:text-white transition">
+      <i data-feather="home" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Home</span>
+    </button>
+    <button onclick="window.location.href='addstudent.html'" class="flex flex-col items-center text-gray-500 hover:text-white transition">
+      <i data-feather="plus-circle" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Add</span>
+    </button>
+    <button onclick="window.location.href='history.html'" class="flex flex-col items-center text-gray-500 hover:text-white transition">
+        <i data-feather="list" class="w-5 h-5"></i>
+        <span class="text-[10px] mt-1">History</span>
+    </button>
+    <button onclick="window.location.href='chart.html'" class="flex flex-col items-center text-blue-500">
+      <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1 font-bold">Analysis</span>
+    </button>
+    <button onclick="window.location.href='about.html'" class="flex flex-col items-center text-gray-500 hover:text-white transition">
+      <i data-feather="info" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">About</span>
+    </button>
+  </div>
+</nav>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+feather.replace();
+
+// Get Real Data from LocalStorage
+const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+
+// Calculate Stats
+const totalStudents = students.length;
+const totalFeesValue = students.reduce((sum, s) => sum + (parseFloat(s.fees) || 0), 0);
+const avgFeesValue = totalStudents ? (totalFeesValue / totalStudents).toFixed(0) : 0;
+
+document.getElementById('totalStudents').textContent = totalStudents;
+document.getElementById('totalFees').textContent = '₹' + totalFeesValue.toLocaleString();
+document.getElementById('avgFees').textContent = '₹' + avgFeesValue;
+
+// ---- 1. REAL MONTHLY DATA LOGIC ----
+const monthlyData = {};
+students.forEach(s => {
+    if(s.paymentDate) {
+        const date = new Date(s.paymentDate);
+        const monthYear = date.toLocaleString('default', { month: 'short' });
+        monthlyData[monthYear] = (monthlyData[monthYear] || 0) + parseFloat(s.fees);
+    }
+});
+
+const monthLabels = Object.keys(monthlyData);
+const monthValues = Object.values(monthlyData);
+
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: monthLabels.length ? monthLabels : ['No Data'],
+    datasets: [{
+      label: 'Fees ₹',
+      data: monthValues.length ? monthValues :1000,
+      backgroundColor: '#6366f1',
+      borderRadius: 10,
+      barThickness: 25
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+      x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// ---- 2. PAYMENT METHODS DATA ----
+const payMethods = {};
+students.forEach(s => {
+    const m = s.paymentMethod || 'Other';
+    payMethods[m] = (payMethods[m] || 0) + 1;
+});
+
+new Chart(document.getElementById('paymentChart'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(payMethods),
+    datasets: [{
+      data: Object.values(payMethods),
+      backgroundColor: ['#6366f1', '#06b6d4', '#f59e0b', '#ef4444'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    cutout: '75%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#94a3b8', usePointStyle: true, padding: 20 } }
+    }
+  }
+});
+// 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+</script>
+</body>
+</html>

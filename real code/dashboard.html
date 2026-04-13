@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/png" href="icon.png">
+  <title>Tuition Management App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-gray-900 text-white font-poppins min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Header -->
+  <header class="flex justify-between items-center px-4 py-3 border-b border-gray-800">
+    <h1 class="text-lg font-semibold">Tuition Management App</h1>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 px-5 py-6 space-y-6 fadeIn">
+
+    <!-- Welcome -->
+    <section>
+      <p class="text-sm text-yellow-400 flex items-center gap-2">
+        <i data-feather="zap" class="w-4 h-4"></i> Welcome back!
+      </p>
+      <h2 class="text-2xl font-semibold mt-2">
+        Dashboard Overview
+      </h2>
+      <br>
+      <p class="text-gray-400">Manage your students and track payments efficiently. <span id="username" class="text-white font-medium"></span></p>
+    </section>
+
+    <!-- Cards Grid -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <!-- Card 1 -->
+      <div class="bg-gray-800 p-4 rounded-2xl shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <div class="bg-blue-600/20 p-3 rounded-xl">
+            <i data-feather="users" class="text-blue-400 w-5 h-5"></i>
+          </div>
+          <span class="text-xs bg-gray-700 px-2 py-0.5 rounded-full">Live</span>
+        </div>
+        <div>
+          <p class="text-gray-400 text-sm mt-3">Total Students</p>
+          <h3 id="totalStudents" class="text-2xl font-semibold mt-1">0</h3>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-gray-800 p-4 rounded-2xl shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <div class="bg-green-600/20 p-3 rounded-xl">
+            <i data-feather="trending-up" class="text-green-400 w-5 h-5"></i>
+          </div>
+          <span class="text-xs bg-gray-700 px-2 py-0.5 rounded-full">Live</span>
+        </div>
+        <div>
+          <p class="text-gray-400 text-sm mt-3">Monthly Earnings</p>
+          <h3 id="monthlyEarnings" class="text-2xl font-semibold mt-1">₹ 0</h3>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="bg-gray-800 p-4 rounded-2xl shadow-lg flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <div class="bg-orange-600/20 p-3 rounded-xl">
+            <i data-feather="dollar-sign" class="text-orange-400 w-5 h-5"></i>
+          </div>
+          <span class="text-xs bg-gray-700 px-2 py-0.5 rounded-full">Live</span>
+        </div>
+        <div>
+          <p class="text-gray-400 text-sm mt-3">Total Fees Collected</p>
+          <h3 id="totalFees" class="text-2xl font-semibold mt-1">₹0</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Add New Student -->
+      <div class="bg-gray-800 p-5 rounded-2xl shadow-lg flex flex-col justify-between">
+        <h3 class="text-lg font-semibold mb-2">Add New Student</h3>
+        <p class="text-gray-400 mb-4">Register a new student and manage payments</p>
+        <button onclick="window.location.href='addStudent.html'"
+          class="bg-white text-black rounded-2xl px-6 py-3 font-semibold hover:bg-gray-200 transition-all">
+          Get Started →
+        </button>
+      </div>
+
+      <!-- View Students -->
+      <div class="bg-gray-800 p-5 rounded-2xl shadow-lg flex flex-col justify-between">
+        <h3 class="text-lg font-semibold mb-2">View All Students</h3>
+        <p class="text-gray-400 mb-4">Browse, search, and manage student records</p>
+        <button onclick="window.location.href='history.html'"
+          class="border border-white rounded-2xl px-6 py-3 font-semibold hover:bg-white hover:text-black transition-all">
+          View Students →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-500 text-sm py-4">
+    Developed with ❤️ by <span class="text-white font-medium">Dixit_Bhavsar83</span> © 2026
+  </footer>
+ <br><br>
+  <!-- Bottom Navbar -->
+ <nav class="fixed bottom-0 left-0 right-0 bg-gray-800/60 backdrop-blur-sm border-t border-gray-700 flex justify-around py-3 md:hidden">
+  <button onclick="window.location.href='dashboard.html'" class="flex flex-col items-center text-white">
+    <i data-feather='home' class='w-5 h-5'></i>
+    <span class='text-xs mt-1'>Home</span>
+  </button>
+
+  <button onclick="window.location.href='addStudent.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+    <i data-feather='plus-circle' class='w-5 h-5'></i>
+    <span class='text-xs mt-1'>Add</span>
+  </button>
+
+  <button onclick="window.location.href='history.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+    <i data-feather='list' class='w-5 h-5'></i>
+    <span class='text-xs mt-1'>List</span>
+  </button>
+  <button  onclick="window.location.href='chart.html'" class="flex flex-col items-center text-gray-300 hover:text-white">
+      <i data-feather='bar-chart-2' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>Analysis</span>
+    </button>
+      <button onclick="window.location.href='about.html'" class="flex flex-col items-center text-gray-400 hover:text-white">
+      <i data-feather='info' class='w-5 h-5'></i>
+      <span class='text-xs mt-1'>About</span>
+    </button>
+      
+</nav>
+
+<!-- Feather Icons JS -->
+<script src="https://unpkg.com/feather-icons"></script>
+
+>
+
+  <script>
+    feather.replace();
+
+    // Load user name
+    const user = localStorage.getItem('tm_user');
+    document.getElementById('username').innerText = user ? user : '';
+
+    // Load student data
+    const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+    document.getElementById('totalStudents').innerText = students.length;
+    let totalFees = 0;
+    students.forEach(s => totalFees += parseFloat(s.fees || 0));
+    document.getElementById('totalFees').innerText = '₹ ' + totalFees;
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    let dark = true;
+    themeBtn.addEventListener('click', () => {
+      dark = !dark;
+      document.body.classList.toggle('dark');
+      themeBtn.innerHTML = dark
+        ? feather.icons['sun'].toSvg()
+        : feather.icons['moon'].toSvg();
+    });
+    // 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+  </script>
+</body>
+</html>

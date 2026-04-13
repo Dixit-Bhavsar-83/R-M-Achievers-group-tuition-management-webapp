@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students History</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/feather-icons"></script>
+<link rel="icon" type="image/png" href="icon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white font-poppins min-h-screen flex flex-col overflow-x-hidden">
+<img id="sign1" src="rachana-sign.png" style="display:none;">
+<img id="sign2" src="manish-sign.png" style="display:none;">
+<!-- Header -->
+<header class="flex justify-between items-center px-5 py-3 border-b border-gray-800">
+  <h1 class="text-lg font-semibold">Students History</h1>
+</header>
+
+<!-- Main Content -->
+<main class="flex-grow px-4 py-6 space-y-6">
+  <div class="bg-gray-800 p-4 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+    <div>
+      <p class="text-gray-400">Total Fees Collected</p>
+      <h3 id="totalFees" class="text-2xl font-semibold">₹0</h3>
+    </div>
+    <input id="searchStudent" type="text" placeholder="🔍 Search by name or class..." class="w-full sm:w-1/2 px-4 py-2 rounded-2xl bg-gray-700/60 text-white placeholder-gray-400 outline-none focus:ring-2 focus:ring-white transition">
+    <button id="exportPDF" class="flex items-center gap-2 px-4 py-2 bg-black rounded-2xl hover:shadow-lg transition">
+      <i data-feather="file"></i> Export PDF
+    </button>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left table-auto border-collapse">
+      <thead class="bg-gray-800/50">
+        <tr>
+          <th class="px-4 py-2 text-sm text-gray-400">Name</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Class</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Fees</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Payment Method</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Payment Date</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Notes</th>
+          <th class="px-4 py-2 text-sm text-gray-400">Action</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTable" class="divide-y divide-gray-700"></tbody>
+    </table>
+  </div>
+</main>
+
+ <!-- Toast --> <div id="toast" class="fixed bottom-12 left-1/2 transform -translate-x-1/2 bg-white text-black px-5 py-3 rounded-xl shadow-lg opacity-0 transition-opacity duration-500 z-50"></div> <!-- Bottom Nav --> <nav class="fixed bottom-0 left-0 right-0 bg-gray-800/60 backdrop-blur-sm border-t border-gray-700 sm:hidden"> <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-around"> <button onclick="window.location.href='dashboard.html'" class="flex flex-col items-center text-gray-400 hover:text-white"> <i data-feather='home' class='w-5 h-5'></i> <span class='text-xs mt-1'>Home</span> </button> <button onclick="window.location.href='addstudent.html'" class="flex flex-col items-center text-gray-400 hover:text-white"> <i data-feather='plus-circle' class='w-5 h-5'></i> <span class='text-xs mt-1'>Add</span> </button> <button class="flex flex-col items-center text-white"> <i data-feather='list' class='w-5 h-5'></i> <span class='text-xs mt-1'>List</span> </button> <button onclick="window.location.href='chart.html'" class="flex flex-col items-center text-gray-300 hover:text-white"> <i data-feather='bar-chart-2' class='w-5 h-5'></i> <span class='text-xs mt-1'>Analysis</span> </button> <button onclick="window.location.href='about.html'" class="flex flex-col items-center text-gray-400 hover:text-white"> <i data-feather='info' class='w-5 h-5'></i> <span class='text-xs mt-1'>About</span> </button> </div> </nav> 
+  <script> 
+  feather.replace();
+const studentsTable = document.getElementById('studentsTable');
+const totalFeesEl = document.getElementById('totalFees');
+const toast = document.getElementById('toast');
+const searchInput = document.getElementById('searchStudent');
+
+// Load Students
+function loadStudents(filterText = '') {
+  const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+  studentsTable.innerHTML = '';
+  let totalFees = 0;
+const filtered = students.filter(s => {
+    const name = s.name ? s.name.toLowerCase() : "";
+    const sClass = s.class ? s.class.toLowerCase() : "";
+    return name.includes(filterText.toLowerCase()) || sClass.includes(filterText.toLowerCase());
+});
+  filtered.forEach((s, index) => {
+    totalFees += parseFloat(s.fees || 0);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td class="px-4 py-2 text-sm">${s.name}</td>
+      <td class="px-4 py-2 text-sm">${s.class}</td>
+      <td class="px-4 py-2 text-sm">${s.fees}</td>
+      <td class="px-4 py-2 text-sm">${s.paymentMethod}</td>
+      <td class="px-4 py-2 text-sm">${s.paymentDate || '-'}</td>
+      <td class="px-4 py-2 text-sm">${s.notes || '-'}</td>
+      <td class="px-4 py-2 text-sm flex gap-2">
+        <button onclick="editStudent(${index})" class="text-yellow-400 hover:text-yellow-300"><i data-feather='edit'></i></button>
+        <button onclick="generateStudentPDF(${index})" class="text-blue-400 hover:text-blue-300"><i data-feather='file-text'></i></button>
+        <button onclick="deleteStudent(${index})" class="text-red-500 hover:text-red-400"><i data-feather='trash-2'></i></button>
+      </td>
+    `;
+    studentsTable.appendChild(row);
+  });
+  totalFeesEl.innerText = '₹ ' + totalFees;
+  feather.replace();
+}
+
+// Delete Student
+function deleteStudent(index) {
+  let students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+  students.splice(index, 1);
+  localStorage.setItem('tm_students', JSON.stringify(students));
+  showToast('Student record deleted!');
+  loadStudents(searchInput.value);
+}
+
+// Edit Student
+function editStudent(index) {
+  const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+  const s = students[index];
+  const name = prompt("Edit Student Name:", s.name);
+  if (name === null) return;
+  const sClass = prompt("Edit Class:", s.class);
+  if (sClass === null) return;
+  const fees = prompt("Edit Fees:", s.fees);
+  if (fees === null) return;
+  const paymentMethod = prompt("Edit Payment Method:", s.paymentMethod);
+  if (paymentMethod === null) return;
+  const paymentDate = prompt("Edit Payment Date:", s.paymentDate);
+  if (paymentDate === null) return;
+  const notes = prompt("Edit Notes:", s.notes);
+  if (notes === null) return;
+
+  students[index] = { name, class: sClass, fees: parseFloat(fees) || 0, paymentMethod, paymentDate, notes };
+  localStorage.setItem('tm_students', JSON.stringify(students));
+  showToast('Student record updated!');
+  loadStudents(searchInput.value);
+}
+
+// Toast
+function showToast(msg) {
+  toast.innerText = msg;
+  toast.classList.add('opacity-100');
+  setTimeout(() => toast.classList.remove('opacity-100'), 2000);
+}
+
+// Generate Single Student PDF
+function generateStudentPDF(index) {
+  const { jsPDF } = window.jspdf;
+  const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+  const s = students[index];
+
+  if (!s) {
+    showToast("Error: Student not found!");
+    return;
+  }
+
+  const doc = new jsPDF('p', 'mm', 'a4');
+  const centerX = 105;
+
+  // --- UI & Text Section ---
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(30, 70, 120);
+  doc.text("R.A. Shah Tuition Classes", centerX, 30, { align: "center" });
+
+  doc.setFontSize(12);
+  doc.setTextColor(80, 80, 80);
+  doc.text("Under the guidance of Mr. jignesh shah", centerX, 36, { align: "center" });
+
+  doc.setDrawColor(100, 150, 220);
+  doc.setLineWidth(0.5);
+  doc.line(20, 40, 190, 40);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(40, 60, 100);
+  doc.text("Fee Payment Acknowledgment", centerX, 55, { align: "center" });
+
+  doc.setFont("times", "italic");
+  doc.setFontSize(12);
+  doc.setTextColor(50, 50, 50);
+  doc.text("Dear Parent's,", 25, 70);
+
+  doc.setFont("times", "normal");
+  doc.text("We are pleased to inform you that the fee payment for your child's has been successfully received and recorded in our system.", 25, 75, { maxWidth: 160 });
+  
+  // Details Box
+  doc.setDrawColor(100, 150, 220);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(25, 92, 160, 65, 3, 3);
+
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(40, 70, 120);
+  doc.text("Student Details:", 30, 102);
+
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(60, 60, 60);
+  const labelX = 35, valueX = 85;
+  let yPos = 114;
+
+  doc.text("Name", labelX, yPos);
+  doc.text(`:   ${s.name || "-"}`, valueX, yPos);
+  yPos += 8;
+  doc.text("Class", labelX, yPos);
+  doc.text(`:   ${s.class || "-"}`, valueX, yPos);
+  yPos += 8;
+  doc.text("Fees Paid", labelX, yPos);
+  doc.text(`:   Rs. ${s.fees || 0}`, valueX, yPos);
+  yPos += 8;
+  doc.text("Payment Method", labelX, yPos);
+  doc.text(`:   ${s.paymentMethod || "-"}`, valueX, yPos);
+  yPos += 8;
+  doc.text("Payment Date", labelX, yPos);
+  doc.text(`:   ${s.paymentDate || "-"}`, valueX, yPos);
+
+  doc.setFont("times", "italic");
+  doc.text("Warm regards,", 25, 180);
+
+  // --- SAFE IMAGE LOADING ---
+  const signData = [
+    { src: "heena-ma'am.png", x: 25, label: "Mrs. Heena Shah" },
+    { src: "jainam-sir.png", x: 90, label: "Mr. Jainam Shah", isCenter: true },
+    { src: "jignesh-sir.png", x: 155, label: "Mr. Jignesh shah" }
+  ];
+
+  let loadedCount = 0;
+  
+  signData.forEach((imgInfo) => {
+    const img = new Image();
+    img.src = imgInfo.src;
+
+    const finalize = () => {
+      loadedCount++;
+      if (loadedCount === signData.length) {
+        // Footer Line
+        doc.setDrawColor(200, 200, 200);
+        doc.line(20, 212, 190, 212);
+        doc.setFontSize(9);
+        doc.setTextColor(120);
+        doc.text("Developed by Dixit Bhavsar | Founder of Code Studio83", centerX, 218, { align: "center" });
+        
+        doc.save(`${s.name}_Receipt.pdf`);
+        showToast("PDF Generated!");
+      }
+    };
+
+    img.onload = () => {
+      doc.addImage(img, "PNG", imgInfo.x, 190, 30, 12);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(40);
+      if(imgInfo.isCenter) {
+          doc.text(imgInfo.label, 105, 205, { align: "center" });
+      } else {
+          doc.text(imgInfo.label, imgInfo.x, 205);
+      }
+      finalize();
+    };
+
+    img.onerror = () => {
+      console.warn("Sign not found:", imgInfo.src);
+      doc.setFont("helvetica", "bold");
+      doc.text(imgInfo.label, imgInfo.isCenter ? 105 : imgInfo.x, 205, imgInfo.isCenter ? { align: "center" } : {});
+      finalize(); // Image skip karo par text dikhao
+    };
+  });
+}
+// Export All Students PDF
+document.getElementById('exportPDF').addEventListener('click', () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const students = JSON.parse(localStorage.getItem('tm_students') || '[]');
+
+  doc.setFontSize(16);
+  doc.setTextColor(40, 60, 120);
+  doc.text('Students History Report', 105, 20, { align: 'center' });
+  doc.setDrawColor(40, 60, 120);
+  doc.line(10, 25, 200, 25);
+
+  const entryH = 55, perPage = 4, margin = 10;
+  let y = 35;
+
+  students.forEach((s, i) => {
+    if (i > 0 && i % perPage === 0) { doc.addPage(); y = 35; }
+
+    doc.setDrawColor(40, 60, 120);
+    doc.setLineWidth(0.5);
+    doc.rect(margin, y - 5, 190, entryH);
+
+    doc.setFontSize(12);
+    doc.setTextColor(0, 102, 204);
+    doc.text(`Student Name : ${s.name}`, margin + 5, y);
+
+    doc.setFontSize(10);
+    doc.setTextColor(60, 60, 60);
+    doc.text(`Class : ${s.class}`, margin + 5, y + 10);
+    doc.text(`Fees : Rs. ${s.fees}`, margin + 5, y + 20);
+    doc.text(`Payment Method :  ${s.paymentMethod || '-'}`, 105, y + 10);
+    doc.text(`Payment Date :  ${s.paymentDate || '-'}`, 105, y + 20);
+    doc.text(`Notes :  ${s.notes || '-'}`, margin + 5, y + 30);
+
+    y += entryH + 8;
+  });
+
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text(`Developed with ❤️ by Dixit_Bhavsar83`, 105, 285, { align: 'center' });
+    doc.text(`Page ${p} of ${totalPages}`, 200, 290, { align: 'right' });
+  }
+  doc.save('students_history.pdf');
+});
+
+searchInput.addEventListener('input', (e) => loadStudents(e.target.value));
+loadStudents();// 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+// 1. Prevent Zooming (Keyboard & Mouse Wheel)
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+
+// 2. Disable Right Click (Context Menu)
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+// 3. Disable Inspect Shortcuts (F12, Ctrl+Shift+I, etc.)
+document.onkeydown = function(e) {
+  // F12
+  if (e.keyCode === 123) return false;
+
+  // Ctrl+Shift+I (Inspect)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+J (Console)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'J'.charCodeAt(0)) return false;
+
+  // Ctrl+Shift+C (Element Select)
+  if (e.ctrlKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) return false;
+
+  // Ctrl+U (View Source)
+  if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) return false;
+};
+
+
+// 4. Anti-Debugger (Agar koi Inspect khol bhi le, toh browser hang ho jayega)
+setInterval(() => {
+  (function() {
+    return false;
+  }['constructor']('debugger')['call']());
+}, 50);
+
+</script>
+
+</body>
+</html>
